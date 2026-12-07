@@ -1,0 +1,953 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>Qx Signal</title>
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@500;700;800&family=Hind+Siliguri:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#080c16;--cyan:#c8a96a;--green:#3fb68b;--red:#d9605a;--amber:#e0a84a;--muted:#9aa3b5}
+*{box-sizing:border-box;margin:0;padding:0;font-family:'Hind Siliguri','Manrope',sans-serif}
+body{background:var(--bg);color:#fff;min-height:100vh;display:flex;justify-content:center;padding:15px;
+background-image:radial-gradient(circle at 50% -20%,rgba(122,98,50,.4),transparent 60%),radial-gradient(circle at 100% 100%,rgba(200,169,106,.2),transparent 50%)}
+.rainbow{width:100%;max-width:460px;height:fit-content;border-radius:28px;padding:3px;background:linear-gradient(135deg,#8f7338,#c8a96a,#e6d3a3,#c8a96a,#8f7338);background-size:400% 400%;animation:glow 14s ease infinite;box-shadow:0 0 50px rgba(200,169,106,.35)}
+@keyframes glow{0%,100%{background-position:0% 50%}50%{background-position:100% 50%}}
+.dash{background:linear-gradient(145deg,#0e1424,#0a0e19);border-radius:26px;padding:18px}
+.head{display:flex;align-items:center;gap:12px;margin-bottom:10px}
+.avatar{width:42px;height:42px;border-radius:14px;background:rgba(156,124,60,.15);border:1px solid #9c7c3c;display:flex;align-items:center;justify-content:center;font-size:22px}
+.title{font-family:'Manrope','Hind Siliguri',sans-serif;font-size:12px;font-weight:900}
+.badge{font-size:11px;color:var(--green);font-weight:700}
+.chartbox{background:linear-gradient(135deg,#141b2e,#0f1626);border:1px solid rgba(200,169,106,.35);border-radius:18px;padding:10px 10px 6px;margin-bottom:12px}
+.chartbox svg{width:100%;height:auto;display:block}
+.chartcap{display:flex;justify-content:space-between;font-size:11px;color:var(--muted);font-weight:700;margin-top:4px}
+.mini{display:flex;justify-content:space-between;align-items:center;gap:8px;background:rgba(255,255,255,.03);border:1px solid rgba(255,255,255,.08);border-radius:12px;padding:8px 12px;margin-bottom:12px;font-size:13px;font-weight:700}
+.mini.stop{border-color:var(--red);color:var(--red);background:rgba(217,96,90,.08)}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:12px}
+.card{background:rgba(13,20,38,.9);border:1px solid rgba(255,255,255,.08);border-radius:16px;padding:16px;cursor:pointer;text-align:left;color:#fff;transition:border-color .2s,box-shadow .2s}
+.card:hover{border-color:var(--cyan);box-shadow:0 0 18px rgba(200,169,106,.4)}
+.card .i{font-size:24px;margin-bottom:6px}.card .n{font-family:'Manrope','Hind Siliguri',sans-serif;font-size:12px;font-weight:900}.card .s{font-size:12px;color:var(--cyan);font-weight:700;margin-top:2px}
+.back{background:rgba(255,255,255,.04);border:1px solid rgba(200,169,106,.3);color:var(--cyan);padding:6px 12px;border-radius:10px;font-size:13px;font-weight:700;cursor:pointer;margin-bottom:12px}
+.screen{display:none;background:linear-gradient(135deg,#141b2e,#101728);border:1px solid rgba(200,169,106,.4);border-radius:22px;padding:16px;box-shadow:0 0 30px rgba(200,169,106,.2);margin-bottom:12px}
+.screen.always{display:block}
+.sh{font-family:'Manrope','Hind Siliguri',sans-serif;font-size:11px;color:var(--cyan);font-weight:900;margin-bottom:10px}
+.waiting{border:1px dashed rgba(200,169,106,.3);border-radius:16px;padding:16px 14px;text-align:center;margin-bottom:12px}
+.waiting b{font-family:'Manrope','Hind Siliguri',sans-serif;font-size:12px;color:var(--cyan)}
+.waiting p{font-size:13px;color:var(--muted);margin-top:4px}
+.spin{width:38px;height:38px;border:4px solid rgba(122,98,50,.3);border-top-color:var(--cyan);border-radius:50%;animation:s .8s linear infinite;margin:0 auto 8px}
+@keyframes s{to{transform:rotate(360deg)}}
+.res{border-radius:16px;padding:14px;margin-bottom:10px;border:2px solid}
+.res.up{background:linear-gradient(135deg,#0f2f27,#1b5d49);border-color:var(--green);box-shadow:0 0 20px rgba(63,182,139,.45)}
+.res.down{background:linear-gradient(135deg,#35161a,#5c2024);border-color:var(--red);box-shadow:0 0 20px rgba(217,96,90,.45)}
+.res .m{font-family:'Manrope','Hind Siliguri',sans-serif;font-size:14px;font-weight:900;margin-bottom:6px}
+.res .v{font-family:'Manrope','Hind Siliguri',sans-serif;font-size:20px;font-weight:900}
+.up .v{color:var(--green)}.down .v{color:var(--red)}
+.res .t{font-size:13px;color:#e8e2d2;margin-top:6px}
+.tag{display:inline-block;font-size:11px;font-weight:700;background:rgba(224,168,74,.15);color:var(--amber);border-radius:8px;padding:2px 8px;margin-top:6px}
+.logrow{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px}
+.sm{padding:9px;border:none;border-radius:10px;color:#fff;font-family:'Manrope','Hind Siliguri',sans-serif;font-size:11px;font-weight:900;cursor:pointer}
+.sm.w{background:#1b5d49}.sm.l{background:#7a2f33}
+.btn{width:100%;padding:14px;border:none;border-radius:14px;background:linear-gradient(90deg,#8f7338,#c8a96a,#e6d3a3,#c8a96a,#8f7338);color:#fff;font-family:'Manrope','Hind Siliguri',sans-serif;font-size:13px;font-weight:900;cursor:pointer;box-shadow:0 4px 18px rgba(122,98,50,.5);margin-bottom:8px}
+.btn.ghost{background:transparent;border:1px solid rgba(255,255,255,.2);color:var(--muted);box-shadow:none;font-size:12px}
+.btn:disabled,.sm:disabled{opacity:.35;cursor:not-allowed}
+.upload{display:block;position:relative;border:2px dashed rgba(200,169,106,.5);background:rgba(200,169,106,.04);border-radius:16px;padding:14px;text-align:center;cursor:pointer;margin-bottom:10px;font-size:14px;font-weight:700}
+.upload:focus-within{outline:2px solid var(--cyan);outline-offset:2px}
+.upload input{position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:pointer;margin:0}
+.upload img{max-width:100%;max-height:180px;border-radius:10px;margin-top:8px;display:block;margin-inline:auto}
+.upload input.fileplain{position:static;opacity:1;width:100%;height:auto;padding:10px;margin:8px 0 0;font-size:13px;cursor:pointer;border:1px solid rgba(200,169,106,.4);border-radius:10px;background:rgba(255,255,255,.04);color:#fff}
+.upload img[hidden]{display:none}
+.upload small{display:block;color:var(--muted);font-size:12px;margin-top:4px;font-weight:600}
+label.l{display:block;font-family:'Manrope','Hind Siliguri',sans-serif;font-size:10px;color:var(--cyan);font-weight:700;margin-bottom:4px}
+input,select{width:100%;background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.12);border-radius:12px;padding:10px;color:#fff;font-family:'Manrope','Hind Siliguri',sans-serif;font-size:13px;margin-bottom:10px}
+select option,select optgroup{background:#101728}
+.g2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.stat{background:rgba(255,255,255,.03);border:1px solid rgba(255,255,255,.08);border-radius:14px;padding:10px;margin-bottom:10px}
+.stat .lb{font-size:11px;color:var(--muted);font-weight:700}.stat .v{font-family:'Manrope','Hind Siliguri',sans-serif;font-size:14px;font-weight:900;margin-top:2px}
+.pos{color:var(--green)}.neg{color:var(--red)}
+.bar{height:8px;border-radius:6px;background:rgba(255,255,255,.08);overflow:hidden;margin:4px 0 10px}
+.bar>i{display:block;height:100%;width:0;border-radius:6px;transition:width .3s}
+.barl{display:flex;justify-content:space-between;font-size:12px;color:var(--muted);font-weight:700}
+.tog{display:flex;justify-content:space-between;align-items:center;padding:10px 12px;border-radius:12px;background:rgba(63,182,139,.08);border:1px solid rgba(63,182,139,.4);margin-bottom:10px;font-size:13px;font-weight:700}
+.tog label{display:flex;gap:6px;align-items:center}
+.tog input{width:auto;margin:0;accent-color:#3fb68b}
+.rules{border:1px solid rgba(224,168,74,.45);background:linear-gradient(135deg,rgba(224,168,74,.07),rgba(122,98,50,.06));border-radius:20px;padding:16px}
+.rules h2{font-family:'Manrope','Hind Siliguri',sans-serif;font-size:12px;color:var(--amber);margin-bottom:4px}
+.rules .sub{font-size:12px;color:var(--muted);margin-bottom:10px}
+.rules ol{padding-left:22px}
+.rules li{font-size:14px;line-height:1.4;margin-bottom:6px;font-weight:600}
+.rules li::marker{color:var(--amber);font-family:'Manrope','Hind Siliguri',sans-serif;font-size:11px}
+button:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid var(--cyan);outline-offset:2px}
+@media (prefers-reduced-motion:reduce){.rainbow,.spin{animation:none}.bar>i{transition:none}}
+
+/* ---- vivid HD colour upgrade ---- */
+.rainbow{background-size:300% 300%;animation:glow 3s ease infinite;box-shadow:0 0 60px rgba(156,124,60,.4),0 0 100px rgba(200,169,106,.35)}
+.title{background:linear-gradient(90deg,#8f7338,#c8a96a,#e6d3a3,#c8a96a,#8f7338);-webkit-background-clip:text;background-clip:text;color:transparent;font-size:14px}
+.chartbox{box-shadow:0 0 28px rgba(200,169,106,.35),inset 0 0 22px rgba(122,98,50,.35);border-color:#c8a96a}
+.chartbox svg{filter:drop-shadow(0 0 4px rgba(63,182,139,.5))}
+.mini{box-shadow:0 0 16px rgba(200,169,106,.2)}
+.card{background:linear-gradient(145deg,rgba(122,98,50,.28),rgba(200,169,106,.10));border-color:rgba(200,169,106,.35)}
+.card:hover{transform:translateY(-3px);box-shadow:0 0 28px rgba(156,124,60,.55),0 0 18px rgba(200,169,106,.6);border-color:#9c7c3c}
+.screen{box-shadow:0 0 38px rgba(122,98,50,.45),0 0 18px rgba(200,169,106,.3)}
+.btn{background:linear-gradient(90deg,#8f7338,#c8a96a,#e6d3a3,#c8a96a,#8f7338);background-size:300% 100%;animation:btnflow 4s linear infinite;text-shadow:0 0 8px rgba(0,0,0,.5);box-shadow:0 4px 24px rgba(156,124,60,.5),0 0 16px rgba(200,169,106,.4)}
+.btn.ghost{animation:none;background:transparent;text-shadow:none}
+@keyframes btnflow{to{background-position:300% 0}}
+.res.up{background:linear-gradient(135deg,#0d2b23,#1f6b54,#3fb68b 220%);box-shadow:0 0 34px rgba(63,182,139,.75),inset 0 0 22px rgba(63,182,139,.35)}
+.res.down{background:linear-gradient(135deg,#2e1215,#7a2a2c,#d9605a 220%);box-shadow:0 0 34px rgba(217,96,90,.75),inset 0 0 22px rgba(217,96,90,.35)}
+.res .v{text-shadow:0 0 14px currentColor;font-size:22px}
+.spin{border-top-color:#9c7c3c;border-right-color:#c8a96a;box-shadow:0 0 18px rgba(200,169,106,.6)}
+.pbar{height:10px;border-radius:8px;background:rgba(255,255,255,.08);overflow:hidden;margin:10px 0 4px}
+.pbar i{display:block;height:100%;width:0;background:linear-gradient(90deg,#8f7338,#c8a96a,#e6d3a3,#c8a96a,#8f7338);border-radius:8px;box-shadow:0 0 12px rgba(200,169,106,.7)}
+@media (prefers-reduced-motion:reduce){.btn{animation:none}}
+
+.drow{background:rgba(255,255,255,.03);border:1px solid rgba(200,169,106,.25);border-radius:14px;padding:10px 12px;margin-bottom:10px}
+.drow b{font-family:'Manrope','Hind Siliguri',sans-serif;font-size:12px}
+.drow .meta{font-size:12px;color:var(--muted);font-weight:700;margin:3px 0 8px}
+.drow .meta.stale{color:var(--amber)}
+.btout{font-size:13px;line-height:1.45;margin-top:8px}
+.btout .good{color:var(--green)}.btout .bad{color:var(--red)}
+.res.wait{background:linear-gradient(135deg,#2e2410,#5a4520);border-color:var(--amber);box-shadow:0 0 26px rgba(224,168,74,.55)}
+.res.wait .v{color:var(--amber)}
+.why{font-size:13px;margin-top:8px;line-height:1.5;color:#e8e2d2}
+.tag.ind{background:rgba(200,169,106,.14);color:var(--cyan)}
+
+.admins{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin-bottom:12px;padding:10px 12px;border-radius:14px;background:linear-gradient(135deg,rgba(224,168,74,.12),rgba(122,98,50,.12));border:1px solid rgba(224,168,74,.45)}
+.admins .al{font-family:'Manrope','Hind Siliguri',sans-serif;font-size:10px;color:var(--amber);font-weight:900}
+.chip{font-family:'Manrope','Hind Siliguri',sans-serif;font-size:11px;font-weight:900;padding:5px 12px;border-radius:999px;background:linear-gradient(90deg,#8f7338,#c8a96a,#e6d3a3,#c8a96a,#8f7338);box-shadow:0 0 14px rgba(156,124,60,.45)}
+#login{text-align:center;padding:18px 6px}
+#login .logo{width:78px;height:78px;margin:0 auto 10px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:38px;border:2px solid var(--cyan);background:rgba(200,169,106,.08);box-shadow:0 0 30px rgba(200,169,106,.7)}
+#login h1{font-family:'Manrope','Hind Siliguri',sans-serif;font-size:20px;font-weight:900;background:linear-gradient(90deg,#8f7338,#c8a96a,#e6d3a3,#c8a96a,#8f7338);-webkit-background-clip:text;background-clip:text;color:transparent;margin-bottom:4px}
+#login .sub{font-size:12px;color:var(--cyan);font-weight:700;margin-bottom:14px}
+#login input{text-align:center;letter-spacing:2px}
+#loginErr{color:var(--red);font-size:13px;font-weight:700;min-height:18px;margin-bottom:8px}
+
+.clockrow{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;background:rgba(200,169,106,.06);border:1px solid rgba(200,169,106,.35);border-radius:12px;padding:8px 12px;margin-bottom:10px;font-size:13px;font-weight:700}
+.clockrow b{font-family:'Manrope','Hind Siliguri',sans-serif;color:var(--cyan)}
+.nc{font-family:'Manrope','Hind Siliguri',sans-serif;font-size:10px;letter-spacing:2px;color:#e8e2d2;opacity:.9;margin-bottom:2px}
+.cdn{color:var(--amber);font-weight:700}
+
+.apistat{min-height:44px;margin:8px 0;padding:10px 12px;border-radius:12px;text-align:center;font-family:'Manrope','Hind Siliguri',sans-serif;font-size:12px;font-weight:900;display:none}
+.apistat.ok{display:block;background:rgba(63,182,139,.12);border:2px solid var(--green);color:var(--green);box-shadow:0 0 20px rgba(63,182,139,.45)}
+.apistat.fail{display:block;background:rgba(217,96,90,.12);border:2px solid var(--red);color:var(--red);box-shadow:0 0 20px rgba(217,96,90,.45)}
+.apistat.wait{display:block;background:rgba(224,168,74,.1);border:2px solid var(--amber);color:var(--amber)}
+#sndBtn{background:rgba(255,255,255,.08);border:1px solid rgba(200,169,106,.35);font-size:13px;padding:6px 10px}
+
+body{color:#ece6d8}
+.dash{background:linear-gradient(160deg,#0e1424,#0a0e19)}
+.rainbow{box-shadow:0 18px 60px rgba(0,0,0,.55),0 0 0 1px rgba(200,169,106,.25)}
+.btn:not(.ghost){color:#1a1409;text-shadow:none;letter-spacing:.2px;box-shadow:0 6px 18px rgba(0,0,0,.4)}
+.chip{color:#1a1409;box-shadow:none}
+.seg button.on{color:#1a1409}
+.sh,label.l,.admins .al{letter-spacing:.3px;text-transform:none}
+.res .v{text-shadow:none}
+.res.up{box-shadow:0 10px 30px rgba(63,182,139,.18)}
+.res.down{box-shadow:0 10px 30px rgba(217,96,90,.18)}
+.res.wait{box-shadow:0 10px 30px rgba(224,168,74,.16)}
+.card{background:linear-gradient(160deg,#141b2e,#0f1626);border-color:rgba(200,169,106,.22)}
+.card:hover{transform:none;box-shadow:0 8px 24px rgba(0,0,0,.45);border-color:#c8a96a}
+.screen{box-shadow:0 10px 34px rgba(0,0,0,.45)}
+.chartbox svg{filter:none}
+.title,#login h1{background:linear-gradient(90deg,#e6d3a3,#c8a96a,#e6d3a3);-webkit-background-clip:text;background-clip:text;color:transparent}
+.spin{box-shadow:none}
+.sm.w{color:#eafff6}.sm.l{color:#ffecec}
+#apiMsg{white-space:pre-line;word-break:break-all}
+
+.fl{max-height:270px;overflow:auto;border:1px solid rgba(200,169,106,.25);border-radius:12px;padding:6px;margin-bottom:10px;background:rgba(0,0,0,.18)}
+.chk{display:flex;align-items:center;gap:10px;padding:8px;border-radius:8px;font-size:14px;font-weight:600;cursor:pointer}
+.chk:hover{background:rgba(200,169,106,.08)}
+.chk input{width:auto;margin:0;padding:0;accent-color:#c8a96a;flex:none}
+.qrow{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:10px}
+.sm.n{background:#1c2438;color:#e8e2d2;border:1px solid rgba(200,169,106,.3);font-size:11px;padding:8px 10px}
+
+.list{max-height:420px;overflow-y:auto;margin-bottom:10px;padding-right:2px}
+.prow{display:grid;grid-template-columns:1fr auto;gap:6px 8px;align-items:center;padding:10px 12px;border-radius:12px;margin-bottom:6px;background:rgba(255,255,255,.04);border-left:4px solid var(--muted)}
+.prow.up{border-left-color:var(--green)}.prow.down{border-left-color:var(--red)}
+.prow .p{font-weight:700;font-size:13px}
+.prow .d{font-weight:800;font-size:13px}
+.prow.up .d{color:var(--green)}.prow.down .d{color:var(--red)}
+.prow .x{grid-column:1/-1;display:flex;gap:6px;align-items:center;flex-wrap:wrap;font-size:12px;color:var(--muted);font-weight:600}
+.prow .x .sm{padding:6px 12px;font-size:10px}
+.prow .x .sm.w{margin-left:auto}
+
+.tgbox{background:#0e1621;border:1px solid rgba(200,169,106,.2);border-radius:14px;padding:10px;margin-bottom:10px;max-height:480px;overflow-y:auto}
+.tgmsg{background:#182533;border-radius:12px;padding:10px 12px;margin-bottom:6px;font-size:15px;font-weight:700;line-height:1.35;display:flex;justify-content:space-between;align-items:center;gap:8px;animation:tgin .25s ease-out}
+.tgmsg.head{background:#2a2118;color:var(--amber);font-size:13px;font-weight:600}
+.tgmsg .sm{padding:5px 10px;font-size:10px}
+.tgb{display:flex;gap:4px;flex:none}
+@keyframes tgin{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+@media (prefers-reduced-motion:reduce){.tgmsg{animation:none}}
+
+.tgmsg{font-size:16px}
+.tgmsg span{user-select:text;-webkit-user-select:text}
+.tgmsg .sm{user-select:none;-webkit-user-select:none}
+</style>
+</head>
+<body>
+<div class="rainbow"><div class="dash">
+
+  <div id="login">
+    <div class="logo">🦅</div>
+    <h1>QX SIGNAL</h1>
+    <div class="sub">ADMIN: QX MAHFUJ · QX SHAKIB</div>
+    <label class="l" for="loginPass" style="text-align:left">পাসওয়ার্ড</label>
+    <input type="password" id="loginPass" placeholder="পাসওয়ার্ড দিন" autocomplete="off">
+    <div id="loginErr" role="alert"></div>
+    <button class="btn" id="loginBtn">প্রবেশ করুন</button>
+  </div>
+
+  <div id="app" style="display:none">
+
+  <div class="head"><div class="avatar">🦅</div><div><div class="title">QX SIGNAL</div><div class="badge">● অ্যাডমিন প্যানেল</div></div></div>
+  <div class="admins"><span class="al">👑 অ্যাডমিন</span><span class="chip">QX MAHFUJ</span><span class="chip">QX SHAKIB</span></div>
+
+  <div class="chartbox">
+    <svg id="chart" viewBox="0 0 400 150" role="img" aria-label="ডেকোরেটিভ ক্যান্ডেলস্টিক চার্ট"></svg>
+    <div class="chartcap" style="display:none"><span id="chartCap">ক্যান্ডেলস্টিক ডেকোর (আসল ডাটা নয়)</span><span id="chartTime"></span></div>
+  </div>
+
+  <div class="clockrow"><span>📱 মোবাইল সময়: <b id="clk">--:--:--</b></span>
+    <button class="sm" id="sndBtn" aria-label="সাউন্ড চালু/বন্ধ">🔊</button>
+    <label for="tf" style="margin:0;display:flex;align-items:center;gap:6px">টাইমফ্রেম
+      <select id="tf" style="width:auto;margin:0;padding:6px 8px;font-size:11px"><option value="60">১ মি.</option><option value="120">২ মি.</option><option value="300">৫ মি.</option><option value="600">১০ মি.</option><option value="900">১৫ মি.</option></select></label></div>
+  <div class="mini" id="mini"><span id="miniL">সিগন্যাল 0/10 · নেট $0.00</span><span id="miniR">বট চালু</span></div>
+
+  <div id="home">
+    <div class="grid">
+      <button class="card" data-go="scan"><div class="i">🦅</div><div class="n">AI Analyzer</div><div class="s">স্ক্রিনশট + সিগন্যাল</div></button>
+      <button class="card" data-go="live"><div class="i">📡</div><div class="n">Live Signal</div><div class="s">OTC + Live সব পেয়ার</div></button>
+      <button class="card" data-go="future"><div class="i">🔮</div><div class="n">Future Signal</div><div class="s">OTC + Live সব পেয়ার</div></button>
+      <button class="card" data-go="mm"><div class="i">🛡️</div><div class="n">Money Mgmt</div><div class="s">Auto Protect ON</div></button>
+    </div>
+
+    <div style="display:none" aria-hidden="true">
+    <div class="screen always" id="quick">
+      <div class="sh">⚡ দ্রুত সিগন্যাল</div>
+      <div id="qOut"><div class="waiting"><b>READY</b><p>পেয়ার বেছে জেনারেট বাটনে চাপ দিন।</p></div></div>
+      <label class="l" for="qPair">পেয়ার</label>
+      <select class="pairsel" id="qPair"></select>
+      <button class="btn gen" id="qBtn">⚡ সিগন্যাল জেনারেট</button>
+    </div>
+
+    <div class="screen always" id="dataBox">
+      <div class="sh">📂 রিয়েল ডাটা (CSV)</div>
+      <div class="note" style="font-size:12px;color:var(--muted);line-height:1.45;margin-bottom:10px">download_data.py দিয়ে নামানো CSV এখানে দিন। এরপর পেয়ার তালিকায় "লোড করা ডাটা" দেখা যাবে, আর সিগন্যাল ইন্ডিকেটর দিয়ে হিসাব হবে।</div>
+      <div class="upload"><div>📈 ক্যান্ডেল CSV ফাইল (একাধিক দেওয়া যায়)</div>
+        <input type="file" id="csvInput" accept=".csv,text/csv,text/plain" multiple class="fileplain">
+        <small id="csvMsg">এখনো কোনো ডাটা লোড হয়নি</small></div>
+      <div class="sh" style="margin-top:6px">🔌 API সংযোগ</div>
+      <label class="l" for="apiUrl">API URL ({asset} {period} {count} বসানো যায়)</label>
+      <input id="apiUrl" spellcheck="false" style="font-size:11px">
+      <div class="g2">
+        <div><label class="l" for="apiAsset">অ্যাসেট</label><input id="apiAsset" placeholder="EURUSD_otc"></div>
+        <div><label class="l" for="apiCount">ক্যান্ডেল সংখ্যা</label><input id="apiCount" type="number" min="60" max="5000"></div>
+        <div><label class="l" for="apiHeader">হেডারের নাম</label><input id="apiHeader" placeholder="X-API-Key"></div>
+        <div><label class="l" for="apiKey">API কি (ঐচ্ছিক)</label><input id="apiKey" type="password" autocomplete="off"></div>
+      </div>
+      <button class="btn" id="apiBtn">🔌 কানেক্ট ও ডাটা আনুন</button>
+      <div id="apiStatus" class="apistat" role="status" aria-live="polite"></div>
+      <div id="apiMsg" style="font-size:12px;color:var(--muted);line-height:1.45;margin-bottom:12px">টাইমফ্রেম উপরের সিলেক্ট থেকে নেওয়া হয়। কি এই ব্রাউজারেই সেভ থাকে, তাই ফাইল অন্যকে দেবেন না।</div>
+      <label class="l" for="minScore">ন্যূনতম স্কোর (বেশি = সিগন্যাল কম, কঠোর)</label>
+      <select id="minScore"><option value="2">২ (বেশি সিগন্যাল)</option><option value="3">৩</option><option value="4">৪</option><option value="5">৫ (খুব কঠোর)</option></select>
+      <div id="dataList"></div>
+    </div>
+    </div>
+  </div>
+
+  <div id="sub" style="display:none">
+    <button class="back" id="back">← মেনুতে ফিরুন</button>
+
+    <div class="screen" id="scan">
+      <div class="sh">🦅 AI অ্যানালাইজার</div>
+      <div class="upload"><div>📸 মার্কেটের স্ক্রিনশট আপলোড করুন</div>
+        <input type="file" id="chartInput" accept="image/*" class="fileplain">
+        <small id="fname">নিচের বাটনে চেপে ছবি বেছে নিন (বা পেস্ট করুন)</small>
+        <img id="prev" alt="" hidden>
+      </div>
+      <div id="scanOut"><div class="waiting"><b>READY</b><p>চার্টের স্ক্রিনশট দিয়ে জেনারেট চাপুন। মার্কেট বাছতে হবে না।</p></div></div>
+      <button class="btn gen" id="scanBtn">⚡ সিগন্যাল জেনারেট</button>
+    </div>
+
+    <div class="screen" id="live">
+      <div class="sh">📡 লাইভ সিগন্যাল</div>
+      <div id="liveOut"><div class="waiting"><b>READY</b><p>OTC ও Live সব পেয়ার নিচের তালিকায় আছে।</p></div></div>
+      <label class="l" for="livePair">পেয়ার</label>
+      <select class="pairsel" id="livePair"></select>
+      <button class="btn gen" id="liveBtn">⚡ সিগন্যাল জেনারেট</button>
+    </div>
+
+    <div class="screen" id="future">
+      <div class="sh">🔮 ফিউচার সিগন্যাল <span id="futCount" style="float:right;color:var(--amber)">0/10</span></div>
+      <div class="g2">
+        <div><label class="l" for="futQ">খুঁজুন</label><input id="futQ" placeholder="EUR"></div>
+        <div><label class="l" for="futGrp">ধরন</label><select id="futGrp"><option value="all">সব</option><option value="otc">OTC</option><option value="live">LIVE</option><option value="data">📂 ডাটা</option></select></div>
+      </div>
+      <div class="qrow"><button class="sm n" data-n="5">প্রথম ৫</button><button class="sm n" data-n="10">প্রথম ১০</button><button class="sm n" data-n="20">প্রথম ২০</button><button class="sm n" data-n="all">সব বাছুন</button><button class="sm n" data-n="0">পরিষ্কার</button></div>
+      <div class="fl" id="futList"></div>
+      <div class="g2">
+        <div><label class="l" for="mins">কত মিনিট পরে</label><input id="mins" type="number" min="1" max="60" value="3"></div>
+        <div><label class="l" for="futMax">ফিউচার সীমা (১–৩০)</label><input id="futMax" type="number" min="1" max="30"></div>
+      </div>
+      <div class="g2"><div><label class="l" for="gap">দুই সিগন্যালের ব্যবধান (মিনিট)</label><input id="gap" type="number" min="1" max="60" value="3"></div><div></div></div>
+      <div id="futSelInfo" style="font-size:13px;font-weight:700;color:var(--cyan);margin-bottom:10px"></div>
+      <button class="btn gen" id="futBtn">⚡ বাছা সবগুলোর সিগন্যাল জেনারেট</button>
+      <div id="futOut"><div class="waiting"><b>প্রস্তুত</b><p>মার্কেট বেছে জেনারেট চাপুন।</p></div></div>
+    </div>
+
+    <div class="screen" id="mm">
+      <div class="sh">🛡️ মানি ম্যানেজমেন্ট</div>
+      <div class="tog"><span>∞ আনলিমিটেড সিগন্যাল (সংখ্যার সীমা বন্ধ)</span><label><input type="checkbox" id="unl" checked> ON</label></div>
+      <div class="tog"><span>AUTO PROTECT</span><label><input type="checkbox" id="prot" checked> ON</label></div>
+      <div class="g2">
+        <div><label class="l" for="maxSig">সিগন্যাল/সেশন (১–৩০)</label><input id="maxSig" type="number" min="1" max="30"></div>
+        <div><label class="l" for="cap">ক্যাপিটাল ($)</label><input id="cap" type="number" min="0" step="0.01"></div>
+        <div><label class="l" for="pct">ঝুঁকি/ট্রেড (%)</label><input id="pct" type="number" min="0.1" step="0.1"></div>
+        <div><label class="l" for="tgt">দৈনিক টার্গেট ($)</label><input id="tgt" type="number" min="0" step="0.01"></div>
+        <div><label class="l" for="mxl">দৈনিক সর্বোচ্চ লস ($)</label><input id="mxl" type="number" min="0" step="0.01"></div>
+        <div><label class="l" for="mxs">টানা লসে থামুন</label><input id="mxs" type="number" min="1"></div>
+        <div><label class="l" for="pay">পেআউট (%)</label><input id="pay" type="number" min="1" max="200"></div>
+      </div>
+      <div class="g2">
+        <div class="stat"><div class="lb">প্রতি ট্রেডে সর্বোচ্চ</div><div class="v" id="per">$0.00</div></div>
+        <div class="stat"><div class="lb">ব্রেক-ইভেন উইন রেট</div><div class="v" id="be">–</div></div>
+        <div class="stat"><div class="lb">আজকের নেট</div><div class="v" id="net">$0.00</div></div>
+        <div class="stat"><div class="lb">ট্রেড (W/L) · টানা লস</div><div class="v" id="wl">0 (0/0) · 0</div></div>
+      </div>
+      <div class="barl"><span>সিগন্যাল সীমা</span><span id="sPct">0%</span></div>
+      <div class="bar"><i id="sBar" style="background:var(--cyan)"></i></div>
+      <div class="barl"><span>টার্গেটের দিকে</span><span id="tPct">0%</span></div>
+      <div class="bar"><i id="tBar" style="background:var(--green)"></i></div>
+      <div class="barl"><span>লস সীমার দিকে</span><span id="lPct">0%</span></div>
+      <div class="bar"><i id="lBar" style="background:var(--red)"></i></div>
+      <div class="g2">
+        <div><label class="l" for="newPair">নতুন পেয়ার</label><input id="newPair" placeholder="XXX/YYY" maxlength="14"></div>
+        <div><label class="l" for="newGrp">ধরন</label><select id="newGrp"><option value="otc">OTC</option><option value="live">LIVE</option></select></div>
+      </div>
+      <button class="btn ghost" id="addPair">পেয়ার যোগ করুন</button>
+      <button class="btn ghost" id="undo">শেষ ট্রেড এন্ট্রি বাতিল</button>
+      <button class="btn ghost" id="reset">নতুন সেশন শুরু (সিগন্যাল ও ট্রেড রিসেট)</button>
+    </div>
+  </div>
+
+  <div class="rules" style="display:none">
+    <h2>📜 সেশনের নিয়ম (রুলস)</h2>
+    <div class="sub">এই নিয়মের বাইরে যাবেন না। সীমা ছুঁলে বট নিজেই বন্ধ হয়ে যাবে।</div>
+    <ol>
+      <li>সিগন্যাল সংখ্যার সীমা চালু থাকলে সীমা পূর্ণ হলে বট অটো বন্ধ হয় (আনলিমিটেড মোডে এই সীমা থাকে না)।</li>
+      <li>ফিউচার সিগন্যালও সীমা চালু থাকলে আপনার সেট করা সংখ্যার বেশি নয়।</li>
+      <li>বট বন্ধ হলে সেদিন আর চালু করবেন না। নতুন সেশন পরদিন।</li>
+      <li>এক ট্রেডে ক্যাপিটালের নির্ধারিত % (যেমন ২%) এর বেশি নয়।</li>
+      <li>লস হলে পরের ট্রেডে অ্যামাউন্ট বাড়াবেন না (মার্টিঙ্গেল নিষিদ্ধ)।</li>
+      <li>টানা নির্ধারিত সংখ্যক লস হলে আজকের মতো বিরতি।</li>
+      <li>দৈনিক লস সীমা ছুঁলে সেদিন আর ট্রেড নয়।</li>
+      <li>দৈনিক টার্গেট পূর্ণ হলে লাভ নিয়ে উঠে যান।</li>
+      <li>একসাথে একটাই ট্রেড, আগেরটার ফল না আসা পর্যন্ত নতুন নয়।</li>
+      <li>প্রতিটি ট্রেডের ফল সাথে সাথে WIN/LOSS লগ করুন।</li>
+      <li>সিগন্যাল র‍্যান্ডম ৫০/৫০, নির্ভুলতা নেই। তাই অ্যামাউন্ট ছোট রাখুন।</li>
+      <li>পেআউট ১০০%-এর কম, তাই ব্রেক-ইভেনের নিচে থাকাই স্বাভাবিক।</li>
+      <li>রাগ, হতাশা বা তাড়াহুড়োয় ট্রেড নয়।</li>
+      <li>শুধু সেই টাকাই ব্যবহার করুন যা হারালে আপনার চলতি খরচে সমস্যা হবে না।</li>
+      <li>বড় নিউজের সময় ট্রেড এড়িয়ে চলুন।</li>
+      <li>সেশন শেষে নেট দেখে নিজের হিসাব মিলিয়ে নিন।</li>
+      <li>সীমা বাড়াতে রিসেট চেপে সেদিনই আবার শুরু করবেন না।</li>
+    </ol>
+  </div>
+</div></div></div>
+
+<script>
+const $=id=>document.getElementById(id);
+const KEY='kobp3_v1',money=n=>(n<0?'-':'')+'$'+Math.abs(n).toFixed(2);
+const today=()=>new Date().toISOString().slice(0,10);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const t12s=d=>{let h=d.getHours(),m=d.getMinutes(),x=d.getSeconds(),p=h>=12?'PM':'AM';h=h%12||12;const z=n=>String(n).padStart(2,'0');return h+':'+z(m)+':'+z(x)+' '+p};
+const t12=d=>{let h=d.getHours(),m=d.getMinutes(),p=h>=12?'PM':'AM';h=h%12||12;return h+':'+String(m).padStart(2,'0')+' '+p};
+
+const BASE={
+ otc:["EUR/USD","GBP/USD","USD/JPY","AUD/USD","USD/CAD","USD/CHF","NZD/USD","EUR/GBP","EUR/JPY","GBP/JPY","AUD/CAD","AUD/JPY","AUD/CHF","AUD/NZD","EUR/AUD","EUR/CAD","EUR/CHF","EUR/NZD","GBP/AUD","GBP/CAD","GBP/CHF","GBP/NZD","CAD/JPY","CAD/CHF","CHF/JPY","NZD/JPY","NZD/CAD","NZD/CHF","USD/BDT","USD/INR","USD/PKR","USD/TRY","USD/BRL","USD/MXN","USD/EGP","USD/ARS","USD/COP","USD/DZD","USD/IDR","USD/NGN","USD/PHP","USD/ZAR","GOLD","SILVER","BRENT OIL","WTI OIL","BTC/USD","ETH/USD"],
+ live:["EUR/USD","GBP/USD","USD/JPY","AUD/USD","USD/CAD","USD/CHF","NZD/USD","EUR/GBP","EUR/JPY","GBP/JPY","AUD/CAD","AUD/JPY","AUD/CHF","EUR/AUD","EUR/CAD","EUR/CHF","EUR/NZD","GBP/AUD","GBP/CAD","GBP/CHF","CAD/JPY","CHF/JPY","NZD/JPY","NZD/CAD","GOLD","SILVER","BRENT OIL","WTI OIL","BTC/USD","ETH/USD"]
+};
+
+let S={date:today(),trades:[],sig:0,futSig:0,api:{url:'http://127.0.0.1:8765/candles?asset={asset}&period={period}&count={count}',asset:'',count:300,header:'X-API-Key',key:''},prot:true,custom:{otc:[],live:[]},cfg:{unl:1,maxSig:30,futMax:10,cap:100,pct:2,tgt:5,mxl:6,mxs:3,pay:85}};
+try{const r=JSON.parse(localStorage.getItem(KEY)||'null');if(r){S.cfg=Object.assign(S.cfg,r.cfg);S.api=Object.assign(S.api,r.api||{});S.custom=Object.assign(S.custom,r.custom||{});S.prot=r.prot!==false;if(r.date===today()){S.trades=r.trades||[];S.sig=r.sig||0;S.futSig=r.futSig||0}}}catch(e){}
+function save(){S.date=today();try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}
+const pairs=g=>BASE[g].concat(S.custom[g]);
+let busy=0;
+const getTF=()=>S.cfg.tf||60;
+function entryTime(per,minsAhead){const ms=per*1000;let t=Math.ceil((Date.now()+(minsAhead||0)*60000)/ms)*ms;if(!minsAhead&&t-Date.now()<5000)t+=ms;return new Date(t)}
+const futMax=()=>S.cfg.unl?Infinity:(S.cfg.futMax||10);
+
+if(!S.cfg._lim30){S.cfg.maxSig=30;S.cfg._lim30=1;save()}
+['maxSig','cap','pct','tgt','mxl','mxs','pay'].forEach(k=>{
+  $(k).value=S.cfg[k];
+  $(k).oninput=()=>{let v=+$(k).value;if(k==='maxSig')v=Math.max(1,Math.min(30,Math.round(v)||1));S.cfg[k]=v;if(k==='maxSig'&&+$(k).value>30)$(k).value=30;save();render()};
+});
+$('futMax').value=S.cfg.futMax||10;
+$('futMax').oninput=()=>{const raw=+$('futMax').value;if(raw>30)$('futMax').value=30;S.cfg.futMax=Math.max(1,Math.min(30,Math.round(raw)||1));save();render()};
+$('prot').checked=S.prot;
+const unlSync=()=>{['maxSig','futMax'].forEach(id=>{$(id).disabled=!!S.cfg.unl})};
+$('unl').checked=!!S.cfg.unl;unlSync();
+$('unl').onchange=()=>{S.cfg.unl=$('unl').checked?1:0;unlSync();save();render()};$('prot').onchange=()=>{S.prot=$('prot').checked;save();render()};
+
+function state(){
+  const c=S.cfg,per=c.cap*c.pct/100,net=S.trades.reduce((s,t)=>s+t.pl,0);
+  const wins=S.trades.filter(t=>t.pl>0).length;
+  let streak=0;for(let i=S.trades.length-1;i>=0&&S.trades[i].pl<0;i--)streak++;
+  let stop='';
+  if(!c.unl&&S.sig>=c.maxSig)stop=`বট বন্ধ: ${c.maxSig}টি সিগন্যাল শেষ`;
+  else if(S.prot){
+    if(c.tgt>0&&net>=c.tgt)stop='টার্গেট পূর্ণ, আজ থামুন';
+    else if(c.mxl>0&&-net>=c.mxl)stop='লস সীমা শেষ, আজ থামুন';
+    else if(streak>=c.mxs)stop=`টানা ${streak}টি লস, বিরতি নিন`;
+  }
+  return{per,net,wins,losses:S.trades.length-wins,streak,stop};
+}
+function render(){
+  const c=S.cfg,s=state();
+  $('per').textContent=money(s.per);
+  $('be').textContent=c.pay>0?(100/(1+c.pay/100)).toFixed(1)+'%':'–';
+  $('net').textContent=money(s.net);$('net').className='v '+(s.net>0?'pos':s.net<0?'neg':'');
+  $('wl').textContent=`${S.trades.length} (${s.wins}/${s.losses}) · ${s.streak}`;
+  const sp=c.unl?0:Math.min(100,S.sig/c.maxSig*100),tp=c.tgt>0?Math.max(0,Math.min(100,s.net/c.tgt*100)):0,lp=c.mxl>0?Math.max(0,Math.min(100,-s.net/c.mxl*100)):0;
+  $('sBar').style.width=sp+'%';$('sPct').textContent=`${S.sig}/${c.unl?'∞':c.maxSig}`;
+  $('tBar').style.width=tp+'%';$('tPct').textContent=Math.round(tp)+'%';
+  $('lBar').style.width=lp+'%';$('lPct').textContent=Math.round(lp)+'%';
+  $('miniL').textContent=`সিগন্যাল ${S.sig}/${c.unl?'∞':c.maxSig} · নেট ${money(s.net)}`;
+  $('miniR').textContent=s.stop||(S.prot?'বট চালু · Protect ON':'বট চালু · Protect OFF');
+  $('mini').className='mini'+(s.stop?' stop':'');
+  document.querySelectorAll('.gen').forEach(b=>{b.dataset.t=b.dataset.t||b.textContent;b.disabled=!!s.stop||busy>0;b.textContent=s.stop?'🔒 '+s.stop:b.dataset.t});
+  document.querySelectorAll('.sm:not(.done)').forEach(b=>b.disabled=false);
+  $('futCount').textContent=S.futSig+'/'+(S.cfg.unl?'∞':futMax());
+  try{updFutInfo()}catch(e){}
+  if(S.futSig>=futMax()&&!s.stop){const fb=$('futBtn');fb.disabled=true;fb.textContent='🔒 ফিউচার সিগন্যাল শেষ ('+futMax()+'/'+futMax()+')'}
+}
+
+function fillSelects(){
+  const html=dataOpts()+['otc','live'].map(g=>`<optgroup label="${g==='otc'?'OTC মার্কেট':'LIVE মার্কেট'}">${pairs(g).map(p=>{const v=esc(p)+(g==='otc'?' (OTC)':'');return `<option value="${v}">${v}</option>`}).join('')}</optgroup>`).join('');
+  document.querySelectorAll('.pairsel').forEach(sel=>{const cur=sel.value;sel.innerHTML=html;if(cur)sel.value=cur});
+  if(typeof buildFutList==='function')buildFutList();
+}
+$('addPair').onclick=()=>{
+  const v=$('newPair').value.trim().toUpperCase(),g=$('newGrp').value;if(!v)return;
+  if(!pairs(g).includes(v)){S.custom[g].push(v);save();fillSelects()}
+  $('newPair').value='';
+};
+
+document.querySelectorAll('[data-go]').forEach(b=>b.onclick=()=>{
+  $('home').style.display='none';$('sub').style.display='block';
+  document.querySelectorAll('#sub .screen').forEach(x=>x.style.display='none');$(b.dataset.go).style.display='block';
+});
+$('back').onclick=()=>{$('sub').style.display='none';$('home').style.display='block'};
+
+/* ---------- Screenshot upload ---------- */
+let hasImage=false;
+let shotFile=null;
+function showImage(file){
+  if(!file)return;
+  hasImage=true;shotFile=file;
+  const kb=Math.max(1,Math.round((file.size||0)/1024));
+  $('fname').textContent='✅ '+(file.name||'পেস্ট করা ছবি')+' ('+kb+' KB) যুক্ত হয়েছে';
+  const fr=new FileReader();
+  fr.onload=()=>{const im=$('prev');im.onerror=()=>{im.hidden=true};im.src=fr.result;im.alt='নির্বাচিত স্ক্রিনশট';im.hidden=false};
+  fr.onerror=()=>{$('prev').hidden=true};
+  fr.readAsDataURL(file);
+}
+$('chartInput').onchange=e=>{showImage(e.target.files[0])};
+$('chartInput').oninput=$('chartInput').onchange;
+document.addEventListener('paste',e=>{
+  const it=[...(e.clipboardData?.items||[])].find(i=>i.type.startsWith('image/'));
+  if(it){showImage(it.getAsFile());if($('scan').style.display!=='block'){$('home').style.display='none';$('sub').style.display='block';document.querySelectorAll('#sub .screen').forEach(x=>x.style.display='none');$('scan').style.display='block'}}
+});
+
+const dz=document.querySelector('.upload');
+['dragover','drop'].forEach(ev=>dz.addEventListener(ev,e=>{e.preventDefault();if(ev==='drop')showImage(e.dataTransfer.files[0])}));
+/* ---------- Real data (CSV) + indicators ---------- */
+let DATA={},viewKey=null;
+if(!S.cfg.minScore)S.cfg.minScore=2;
+$('minScore').value=S.cfg.minScore;$('minScore').onchange=()=>{S.cfg.minScore=+$('minScore').value;save()};
+const ema=(a,n)=>{const k=2/(n+1),r=[];let p=a[0];for(let i=0;i<a.length;i++){p=i?a[i]*k+p*(1-k):a[0];r.push(p)}return r};
+function rsiSeries(c,n){const r=new Array(c.length).fill(null);if(c.length<=n)return r;let g=0,l=0;for(let i=1;i<=n;i++){const d=c[i]-c[i-1];if(d>=0)g+=d;else l-=d}g/=n;l/=n;r[n]=l===0?100:100-100/(1+g/l);for(let i=n+1;i<c.length;i++){const d=c[i]-c[i-1];g=(g*(n-1)+(d>0?d:0))/n;l=(l*(n-1)+(d<0?-d:0))/n;r[i]=l===0?100:100-100/(1+g/l)}return r}
+function buildSeries(cs){
+  const c=cs.map(x=>x.c),e9=ema(c,9),e21=ema(c,21),e12=ema(c,12),e26=ema(c,26);
+  const macd=c.map((_,i)=>e12[i]-e26[i]),sg=ema(macd,9),hist=macd.map((v,i)=>v-sg[i]),rsi=rsiSeries(c,14),bbU=[],bbL=[];
+  for(let i=0;i<c.length;i++){if(i<19){bbU.push(null);bbL.push(null);continue}let sm=0;for(let j=i-19;j<=i;j++)sm+=c[j];const m=sm/20;let v=0;for(let j=i-19;j<=i;j++)v+=(c[j]-m)*(c[j]-m);const sd=Math.sqrt(v/20);bbU.push(m+2*sd);bbL.push(m-2*sd)}
+  return{c,e9,e21,hist,rsi,bbU,bbL};
+}
+function signalAt(cs,X,i,th){
+  if(i<35)return null;
+  th=th||S.cfg.minScore||2;
+  let score=0;const why=[];
+  const up=X.e9[i]>X.e21[i];score+=up?1:-1;why.push((up?'▲':'▼')+' EMA9 '+(up?'>':'<')+' EMA21');
+  const mh=X.hist[i]>0;score+=mh?1:-1;why.push((mh?'▲':'▼')+' MACD হিস্টোগ্রাম '+(mh?'পজিটিভ':'নেগেটিভ'));
+  const r=X.rsi[i];if(r<30){score+=1;why.push('▲ RSI '+r.toFixed(0)+' (ওভারসোল্ড)')}else if(r>70){score-=1;why.push('▼ RSI '+r.toFixed(0)+' (ওভারবট)')}else why.push('• RSI '+r.toFixed(0)+' (নিরপেক্ষ)');
+  const c=X.c[i];if(X.bbL[i]!==null){if(c<X.bbL[i]){score+=1;why.push('▲ প্রাইস নিচের বলিঙ্গার ব্যান্ডের নিচে')}else if(c>X.bbU[i]){score-=1;why.push('▼ প্রাইস উপরের বলিঙ্গার ব্যান্ডের উপরে')}}
+  const p=cs[i-1],q=cs[i];
+  if(p.c<p.o&&q.c>q.o&&q.c>=p.o&&q.o<=p.c){score+=1;why.push('▲ বুলিশ এনগালফিং ক্যান্ডেল')}
+  else if(p.c>p.o&&q.c<q.o&&q.c<=p.o&&q.o>=p.c){score-=1;why.push('▼ বেয়ারিশ এনগালফিং ক্যান্ডেল')}
+  return{dir:score>=th?'UP':score<=-th?'DOWN':'WAIT',score,why};
+}
+function backtest(ds,th,from,to){
+  let n=0,w=0,tie=0;
+  from=Math.max(35,from||35);to=Math.min(ds.cs.length-1,to||ds.cs.length-1);
+  for(let i=from;i<to;i++){
+    const sg=signalAt(ds.cs,ds.X,i,th);if(!sg||sg.dir==='WAIT')continue;
+    const nx=ds.cs[i+1];if(nx.c===nx.o){tie++;continue}
+    n++;if((sg.dir==='UP')===(nx.c>nx.o))w++;
+  }
+  const wr=n?w/n:0,pay=S.cfg.pay/100,be=1/(1+pay),edge=wr*pay-(1-wr);
+  return{n,w,wr,be,edge,tie};
+}
+function parseCSV(text,name){
+  const lines=text.trim().split(/\r?\n/);
+  if(lines.length<60)throw new Error('ফাইলে ক্যান্ডেল খুব কম (কমপক্ষে ~৬০টি লাগবে)');
+  const h=lines[0].split(',').map(x=>x.trim().toLowerCase());
+  const it=h.indexOf('timestamp')>=0?h.indexOf('timestamp'):h.indexOf('time'),io=h.indexOf('open'),ih=h.indexOf('high'),il=h.indexOf('low'),ic=h.indexOf('close');
+  if([it,io,ih,il,ic].some(x=>x<0))throw new Error('কলাম মেলেনি: timestamp, open, high, low, close লাগবে');
+  const rows=[];
+  for(let k=1;k<lines.length;k++){
+    const p=lines[k].split(',');
+    if([it,io,ih,il,ic].some(x=>p[x]===undefined||p[x].trim()===''))continue;
+    const t=+p[it],o=+p[io],hh=+p[ih],l=+p[il],c=+p[ic];
+    if([t,o,hh,l,c].some(isNaN))continue;
+    rows.push({t,o,h:hh,l,c});
+  }
+  rows.sort((a,b)=>a.t-b.t);
+  const cs=rows.filter((r,i)=>i===0||r.t!==rows[i-1].t);
+  if(cs.length<60)throw new Error('বৈধ ক্যান্ডেল কম');
+  const m=name.match(/^(.+?)_(\d+)s_/);
+  let period;
+  if(m)period=+m[2];else{const d={};for(let i=1;i<Math.min(cs.length,500);i++){const x=cs[i].t-cs[i-1].t;d[x]=(d[x]||0)+1}period=+Object.keys(d).sort((a,b)=>d[b]-d[a])[0]||60}
+  const asset=m?m[1]:name.replace(/\.csv$/i,'');
+  return{key:asset+'|'+period,asset,period,cs,X:buildSeries(cs)};
+}
+function ageText(sec){if(sec<90)return Math.max(0,Math.round(sec))+' সেকেন্ড';if(sec<5400)return Math.round(sec/60)+' মিনিট';if(sec<172800)return Math.round(sec/3600)+' ঘণ্টা';return Math.round(sec/86400)+' দিন'}
+function freshness(ds){const last=ds.cs[ds.cs.length-1],age=Date.now()/1000-(last.t+ds.period);return{age,stale:age>3*ds.period}}
+function renderData(){
+  const keys=Object.keys(DATA);
+  $('dataList').innerHTML=keys.map(k=>{
+    const ds=DATA[k],f=freshness(ds),days=((ds.cs[ds.cs.length-1].t-ds.cs[0].t)/86400).toFixed(1);
+    return `<div class="drow"><b>${esc(ds.asset)} · ${ds.period}s${ds.api?' · 🔌 API':''}</b>
+      <div class="meta ${f.stale?'stale':''}">${ds.cs.length.toLocaleString()} ক্যান্ডেল · ${days} দিন · শেষ ক্যান্ডেল ${ageText(f.age)} আগের${f.stale?' ⚠ ডাটা পুরোনো':''}</div>
+      <div class="g2"><button class="sm w" data-act="view" data-k="${esc(k)}">চার্টে দেখান</button><button class="sm l" data-act="bt" data-k="${esc(k)}">ব্যাকটেস্ট</button></div>
+      <button class="btn ghost" style="margin:8px 0 0;padding:9px" data-act="tune" data-k="${esc(k)}">🔧 টিউনার (ট্রেন ৭০% / টেস্ট ৩০%)</button>${ds.api?`
+      <button class="btn ghost" style="margin:8px 0 0;padding:9px" data-act="refresh" data-k="${esc(k)}">🔄 API থেকে রিফ্রেশ</button>`:''}
+      <div class="btout"></div></div>`}).join('')+(viewKey?'<button class="btn ghost" id="unview">ডেকোর চার্টে ফিরুন</button>':'');
+  $('dataList').querySelectorAll('button[data-act]').forEach(b=>b.onclick=()=>{
+    const ds=DATA[b.dataset.k];
+    if(b.dataset.act==='view'){viewKey=b.dataset.k;draw();renderData();return}
+    if(b.dataset.act==='refresh'){b.disabled=true;b.textContent='⏳ আনা হচ্ছে...';refreshIfApi('DATA:'+b.dataset.k).then(renderData);return}
+    const out=b.closest('.drow').querySelector('.btout');
+    if(b.dataset.act==='tune'){
+      const sp=Math.floor(ds.cs.length*0.7),pay=S.cfg.pay/100,be=1/(1+pay);
+      let any=false;
+      const rows=[2,3,4,5].map(th=>{
+        const tr=backtest(ds,th,35,sp),te=backtest(ds,th,sp,ds.cs.length-1);
+        const ok=te.n>=100&&te.wr>be;if(ok)any=true;
+        const f=r=>r.n?`${r.n} ট্রেড · <b class="${r.wr>be?'good':'bad'}">${(r.wr*100).toFixed(1)}%</b>`:'কোনো সিগন্যাল নেই';
+        return `স্কোর ≥ ${th}: ট্রেন ${f(tr)} | টেস্ট ${f(te)}`;
+      });
+      out.innerHTML=`<b>টিউনার</b> (ব্রেক-ইভেন ${(be*100).toFixed(1)}%)<br>${rows.join('<br>')}<br>
+        <span style="color:var(--muted)">${any?'কোনো কোনো সেটিংয়ে টেস্ট অংশ ব্রেক-ইভেনের উপরে। কিন্তু এটা অল্প নমুনায় কাকতালীয়ও হতে পারে, তাই ডেমোতে আরও যাচাই করুন।':'কোনো সেটিংয়েই টেস্ট অংশ ব্রেক-ইভেনের উপরে নেই (বা ১০০টির কম ট্রেড)। মানে এই ইন্ডিকেটরে নির্ভরযোগ্য সুবিধা পাওয়া যায়নি।'}</span>`;
+      return;
+    }
+    const r=backtest(ds);
+    if(!r.n){out.textContent='কোনো সিগন্যাল পাওয়া যায়নি।';return}
+    const good=r.edge>0;
+    out.innerHTML=`<b>ব্যাকটেস্ট (এই ফাইলের ইতিহাসে):</b> ${r.n.toLocaleString()}টি সিগন্যাল, ${r.w.toLocaleString()}টি জিতেছে<br>
+      উইন রেট: <b class="${r.wr>r.be?'good':'bad'}">${(r.wr*100).toFixed(1)}%</b> · ব্রেক-ইভেন (${S.cfg.pay}% পেআউটে): ${(r.be*100).toFixed(1)}%<br>
+      প্রতি ট্রেডে গড় লাভ/লোকসান: <b class="${good?'good':'bad'}">${(r.edge*100).toFixed(1)}%</b> অ্যামাউন্টের<br>
+      <span style="color:var(--muted)">${good?'এই ডাটায় ব্রেক-ইভেনের উপরে, কিন্তু এটা অতীত। ভবিষ্যতে একই হবে তার নিশ্চয়তা নেই।':'এই ডাটায় ব্রেক-ইভেনের নিচে, মানে এই নিয়মে চললে দীর্ঘমেয়াদে লস।'}</span>`;
+  });
+  const u=$('unview');if(u)u.onclick=()=>{viewKey=null;draw();renderData()};
+}
+function dataOpts(){
+  const keys=Object.keys(DATA);if(!keys.length)return'';
+  return `<optgroup label="📂 লোড করা ডাটা (ইন্ডিকেটর)">${keys.map(k=>`<option value="DATA:${esc(k)}">${esc(DATA[k].asset)} · ${DATA[k].period}s</option>`).join('')}</optgroup>`;
+}
+$('csvInput').onchange=async e=>{
+  const files=[...e.target.files],msgs=[];
+  for(const f of files){
+    try{const ds=parseCSV(await f.text(),f.name);DATA[ds.key]=ds;msgs.push('✅ '+ds.asset+' ('+ds.cs.length.toLocaleString()+')')}
+    catch(err){msgs.push('❌ '+f.name+': '+err.message)}
+  }
+  $('csvMsg').textContent=msgs.join(' · ');
+  fillSelects();
+  const first=Object.keys(DATA)[0];
+  if(first)document.querySelectorAll('.pairsel').forEach(sel=>{sel.value='DATA:'+first});
+  renderData();
+};
+function renderDataResult(out,val,kind){
+  const ds=DATA[val.slice(5)];
+  if(!ds){out.innerHTML='<div class="waiting"><b>ডাটা পাওয়া যায়নি</b></div>';return}
+  const i=ds.cs.length-1,sg=signalAt(ds.cs,ds.X,i),f=freshness(ds);
+  const entry=f.stale?new Date((ds.cs[i].t+ds.period)*1000):entryTime(ds.period,0);
+  const cls=sg.dir==='UP'?'up':sg.dir==='DOWN'?'down':'wait';
+  const label=sg.dir==='UP'?'🚀 UP (CALL)':sg.dir==='DOWN'?'🔻 DOWN (PUT)':'⏸ WAIT (পরিষ্কার সিগন্যাল নেই)';
+  out.innerHTML=`<div class="res ${cls}"><div class="m">📊 ${esc(ds.asset)} · ${ds.period}s</div>
+    <div class="nc">NEXT CANDLE</div>
+    <div class="v">${label}</div>
+    <div class="t">ইন্ডিকেটর স্কোর: ${sg.score>0?'+':''}${sg.score}/5 · এন্ট্রি টাইম: <b>${t12s(entry)}</b> <span class="cdn" data-t="${entry.getTime()}"></span></div>
+    <div class="why">${sg.why.map(esc).join('<br>')}</div>
+    ${f.stale?`<div class="t" style="color:var(--amber)">⚠ ডাটা ${ageText(f.age)} পুরোনো। নতুন CSV নামিয়ে নিন, নইলে এই সিগন্যাল অর্থহীন।</div>`:''}
+    ${ds.apiErr?`<div class="t" style="color:var(--amber)">⚠ API রিফ্রেশ ব্যর্থ: ${esc(ds.apiErr)}। আগের ডাটা দিয়ে হিসাব হয়েছে।</div>`:''}
+    <span class="tag ind">ইন্ডিকেটর-ভিত্তিক · জেতার গ্যারান্টি নেই</span>
+    ${sg.dir==='WAIT'?'':'<div class="logrow"><button class="sm w">ফল: WIN</button><button class="sm l">ফল: LOSS</button></div>'}</div>`;
+  out.querySelectorAll('.sm').forEach(x=>x.onclick=()=>{
+    const a=state().per,win=x.classList.contains('w');
+    S.trades.push({pl:Math.round((win?a*S.cfg.pay/100:-a)*100)/100});save();
+    out.querySelectorAll('.sm').forEach(y=>{y.disabled=true;y.classList.add('done')});render();
+  });
+}
+
+
+/* ---------- AI screenshot analysis (reads the real chart in the screenshot) ---------- */
+async function shotBlob(file){
+  const url=URL.createObjectURL(file);
+  try{
+    const im=await new Promise((res,rej)=>{const i=new Image();i.onload=()=>res(i);i.onerror=()=>rej(new Error('img'));i.src=url});
+    const sc=Math.min(1,1600/Math.max(im.naturalWidth,im.naturalHeight));
+    const c=document.createElement('canvas');c.width=Math.round(im.naturalWidth*sc);c.height=Math.round(im.naturalHeight*sc);
+    c.getContext('2d').drawImage(im,0,0,c.width,c.height);
+    return await new Promise((res,rej)=>c.toBlob(b=>b?res(b):rej(new Error('blob')),'image/jpeg',.88));
+  }finally{URL.revokeObjectURL(url)}
+}
+function scanMsg(out,t,p){out.innerHTML='<div class="waiting"><b>'+esc(t)+'</b><p>'+esc(p||'')+'</p></div>'}
+async function analyzeShot(outId){
+  const out=$(outId);
+  busy++;render();
+  out.innerHTML='<div class="waiting"><div class="spin"></div><b>স্ক্রিনশটের চার্ট বিশ্লেষণ হচ্ছে...</b><p>১০–৬০ সেকেন্ড লাগতে পারে</p></div>';
+  const done=()=>{busy--;render()};
+  let sample=null;
+  try{sample=window.claude?await window.claude.use('sample'):null}catch(e){}
+  if(!sample){scanMsg(out,'AI বিশ্লেষণ এই ব্রাউজারে চালু নেই','লিঙ্কটি Claude অ্যাপ বা claude.ai-তে লগইন অবস্থায় খুলুন। সাধারণ ব্রাউজারে এই ফিচার চলে না।');done();return}
+  try{
+    const blob=await shotBlob(shotFile);
+    const prompt=`তুমি একজন ক্যান্ডেলস্টিক চার্ট রিডার। সংযুক্ত ছবিটি একটি ট্রেডিং চার্টের স্ক্রিনশট। শুধু ছবিতে যা দেখা যাচ্ছে তা দিয়ে বিশ্লেষণ করো, কিছু বানিয়ে বলবে না।
+ধাপ: ১) ছবির কোণায় লেখা পেয়ার/অ্যাসেটের নাম ও টাইমফ্রেম পড়ো। ২) নিচের পদ্ধতিতে পরপর বিশ্লেষণ করো: (ক) বড় ছবির মূল ট্রেন্ড আপট্রেন্ড/ডাউনট্রেন্ড/সাইডওয়েজ; (খ) সাম্প্রতিক সাপোর্ট/রেজিস্ট্যান্স স্তর ও দাম সেখানের কত কাছে; (গ) সেই স্তরে ক্যান্ডেল প্যাটার্ন (রিজেকশন উইক, এনগালফিং, পিন বার, ডুবিং স্টার ইত্যাদি); (ঘ) মোমেন্টাম ও ক্লান্তি (বড় বড় প্রান্ত ক্যান্ডেল, স্পিড কমা); (ঙ) ছবিতে ইন্ডিকেটর থাকলে (RSI, MACD, বলিঙ্গার ইত্যাদি) সেগুলো। মূল ট্রেন্ডের বিরুদ্ধে যাওয়া সিগন্যাল এড়িয়ে চলো, তবে স্পষ্ট রিভার্সাল দেখা গেলে নিতে পারো। ৩) পাঁচটির মধ্যে যতগুলো একমত, সেই দিকটাই নাও। confidence সততার সাথে দাও: ৫০-৫৪ মানে প্রায় কয়েন-ফ্লিপ, ৭০+ শুধু যখন তিনটির বেশি সংকেত একমত। ফলাফল বাড়িয়ে দেখাও না। reasons-এ সেই স্তর/প্যাটার্ন ও ট্রেন্ডের উল্লেখ করো। ৪) পরের ক্যান্ডেলের দিক ঠিক করো।
+যদি ছবিটি চার্টই না হয় তাহলে chart_ok=false দাও। চার্ট হলে সংকেত দুর্বল বা মিশ্র হলেও direction অবশ্যই "UP" বা "DOWN" দেবে (যেটার সম্ভাবনা বেশি), কখনো WAIT দেবে না; সংকেত দুর্বল হলে confidence কম দাও।
+শুধু JSON দাও, অন্য কিছু নয়:
+{"chart_ok":true/false,"pair_detected":"ছবিতে পড়া নাম বা null","timeframe_sec":সংখ্যা বা null,"direction":"UP"|"DOWN","confidence":0-100,"reasons":["বাংলায় ছোট কারণ ২-৪টি"]}`;
+    const r=await sample.json(prompt,{images:[blob],modelTier:'complex'});
+    const dir=r&&r.direction==='DOWN'?'DOWN':r&&r.direction==='UP'?'UP':null;
+    if(!r||r.chart_ok===false||!dir){scanMsg(out,'এটি পরিষ্কার চার্ট মনে হচ্ছে না','ক্যান্ডেলসহ পুরো চার্টের স্ক্রিনশট দিন।');done();return}
+    S.sig++;save();
+    const tf=[5,10,15,30,60,120,180,300,600,900,1800,3600].includes(+r.timeframe_sec)?+r.timeframe_sec:getTF();
+    const entry=entryTime(tf,0);
+    const det=String(r.pair_detected||'').trim();
+    const norm=x=>x.toUpperCase().replace(/[^A-Z0-9]/g,'').replace(/OTC$/,'');
+    const cls=dir==='UP'?'up':dir==='DOWN'?'down':'wait';
+    const label=dir==='UP'?'🚀 UP (CALL)':dir==='DOWN'?'🔻 DOWN (PUT)':'⏸ WAIT (পরিষ্কার সিগন্যাল নেই)';
+    const conf=Math.max(0,Math.min(100,Math.round(+r.confidence||0)));
+    const why=(Array.isArray(r.reasons)?r.reasons:[]).slice(0,4).map(x=>esc(String(x))).join('<br>');
+    out.innerHTML=`<div class="res ${cls}"><div class="m">📊 ${esc(det||'চার্ট')} · ${tf}s</div>
+      <div class="nc">NEXT CANDLE · স্ক্রিনশট থেকে</div>
+      <div class="v">${label}</div>
+      <div class="t">কনফিডেন্স: ${conf}%${dir==='WAIT'?'':' · এন্ট্রি টাইম: <b>'+t12s(entry)+'</b> <span class="cdn" data-t="'+entry.getTime()+'"></span>'}</div>
+      <div class="why">${why}</div>
+      <span class="tag ind">ছবি-ভিত্তিক অনুমান · জেতার গ্যারান্টি নেই</span>
+      ${dir==='WAIT'?'':'<div class="logrow"><button class="sm w">ফল: WIN</button><button class="sm l">ফল: LOSS</button></div>'}</div>`;
+    out.querySelectorAll('.sm').forEach(x=>x.onclick=()=>{
+      const a=state().per,win=x.classList.contains('w');
+      S.trades.push({pl:Math.round((win?a*S.cfg.pay/100:-a)*100)/100});save();
+      out.querySelectorAll('.sm').forEach(y=>{y.disabled=true;y.classList.add('done')});render();
+    });
+    done();
+  }catch(e){
+    const c=e&&e.code;
+    scanMsg(out,c==='not_granted'?'অনুমতি দেওয়া হয়নি':c==='rate_limited'?'একটু পরে আবার চেষ্টা করুন':'বিশ্লেষণ করা যায়নি',
+      c==='not_granted'?'AI বিশ্লেষণের জন্য Claude ব্যবহারের অনুমতি দিতে হবে।':'ছবিটি আবার দিন বা কিছুক্ষণ পরে চেষ্টা করুন।');
+    done();
+  }
+}
+
+/* ---------- Signal generator ---------- */
+function generate(pairId,outId,kind){
+  const s=state();if(s.stop||busy)return;
+  if(kind==='future'&&S.futSig>=futMax()){$(outId).innerHTML='<div class="waiting"><b>ফিউচার লিমিট শেষ</b><p>আজকের সর্বোচ্চ '+futMax()+'টি ফিউচার সিগন্যাল দেওয়া হয়ে গেছে।</p></div>';return}
+  const isData=$(pairId).value.startsWith('DATA:');
+  if(kind==='scan'&&!hasImage&&!isData){$(outId).innerHTML='<div class="waiting"><b>আগে স্ক্রিনশট দিন</b><p>উপরের বাটন থেকে ছবি বেছে নিন, তারপর জেনারেট করুন।</p></div>';return}
+  const dur=isData?2500:(kind==='scan'?18000:1200);
+  S.sig++;if(kind==='future')S.futSig++;save();busy++;
+  const out=$(outId),pair=$(pairId).value;
+  out.innerHTML='<div class="waiting"><div class="spin"></div><b>সিগন্যাল জেনারেট হচ্ছে...</b>'+(dur>2000?'<div class="pbar"><i id="pb"></i></div><p id="cd"></p>':'')+'</div>';
+  if(dur>2000){const t0=Date.now(),iv=setInterval(()=>{const pb=$('pb'),cd=$('cd');if(!pb){clearInterval(iv);return}const el=Date.now()-t0;pb.style.width=Math.min(100,el/dur*100)+'%';cd.textContent=Math.max(0,Math.ceil((dur-el)/1000))+' সেকেন্ড বাকি'},200)}
+  render();
+  setTimeout(()=>{
+    if(isData){const v=$(pairId).value;refreshIfApi(v).then(()=>{renderDataResult(out,v,kind);busy--;render()});return}
+    const up=Math.random()<.5,fut=kind==='future',tt=entryTime(getTF(),fut?(+$('mins').value||3):0);
+    out.innerHTML=`<div class="res ${up?'up':'down'}"><div class="m">📊 ${esc(pair)}</div>
+      <div class="nc">${fut?'FUTURE CANDLE':'NEXT CANDLE'}</div>
+      <div class="v">${up?'🚀 UP':'🔻 DOWN'}</div>
+      <div class="t">এন্ট্রি টাইম: <b>${t12s(tt)}</b> · <span class="cdn" data-t="${tt.getTime()}"></span><br>সর্বোচ্চ ${money(state().per)}</div>
+      <span class="tag">RANDOM</span>
+      <div class="logrow"><button class="sm w">ফল: WIN</button><button class="sm l">ফল: LOSS</button></div></div>`;
+    out.querySelectorAll('.sm').forEach(x=>x.onclick=()=>{
+      const a=state().per,win=x.classList.contains('w');
+      S.trades.push({pl:Math.round((win?a*S.cfg.pay/100:-a)*100)/100});save();
+      out.querySelectorAll('.sm').forEach(y=>{y.disabled=true;y.classList.add('done')});render();
+    });
+    busy--;render();
+  },dur);
+}
+$('qBtn').onclick=()=>generate('qPair','qOut','quick');
+$('scanBtn').onclick=()=>{const s=state();if(busy)return;if(s.stop){$('scanOut').innerHTML='<div class="waiting"><b>'+esc(s.stop)+'</b><p>Money Mgmt থেকে সিগন্যাল লিমিট বাড়ান বা আনলিমিটেড চালু করুন, অথবা নতুন সেশন শুরু করুন।</p></div>';return}if(!hasImage){$('scanOut').innerHTML='<div class="waiting"><b>আগে স্ক্রিনশট দিন</b><p>উপরের বাটন থেকে চার্টের ছবি বেছে নিন, তারপর জেনারেট করুন।</p></div>';return}analyzeShot('scanOut')};
+$('liveBtn').onclick=()=>generate('livePair','liveOut','live');
+/* future signals: multi-select generator below */
+
+$('undo').onclick=()=>{S.trades.pop();save();render()};
+let _rt=0;$('reset').onclick=()=>{const b=$('reset');if(!_rt){const o=b.textContent;b.textContent='নিশ্চিত? আবার চাপুন';_rt=setTimeout(()=>{_rt=0;b.textContent=o},3000);return}clearTimeout(_rt);_rt=0;S.trades=[];S.sig=0;S.futSig=0;save();render();location.reload()};
+
+/* ---------- Decorative candlestick chart ---------- */
+const N=36;let candles=[],last=100;
+function mk(){const o=last,c=o+(Math.random()-.5)*5,h=Math.max(o,c)+Math.random()*2.5,l=Math.min(o,c)-Math.random()*2.5;last=c;return{o,c,h,l}}
+for(let i=0;i<N;i++)candles.push(mk());
+function draw(){
+  const arr=(viewKey&&DATA[viewKey])?DATA[viewKey].cs.slice(-N):candles;
+  const W=400,H=150,pad=8,all=arr.flatMap(c=>[c.h,c.l]),mn=Math.min(...all),mx=Math.max(...all),rg=(mx-mn)||1;
+  const y=v=>pad+(mx-v)/rg*(H-pad*2),step=W/N,bw=step*.6;
+  let g='';for(let i=1;i<4;i++)g+=`<line x1="0" x2="${W}" y1="${H/4*i}" y2="${H/4*i}" stroke="rgba(255,255,255,.06)"/>`;
+  const body=arr.map((c,i)=>{
+    const x=i*step+step/2,up=c.c>=c.o,col=up?'#3fb68b':'#d9605a';
+    const top=y(Math.max(c.o,c.c)),bh=Math.max(1.5,Math.abs(y(c.o)-y(c.c)));
+    return `<line x1="${x}" x2="${x}" y1="${y(c.h)}" y2="${y(c.l)}" stroke="${col}" stroke-width="1.2"/><rect x="${x-bw/2}" y="${top}" width="${bw}" height="${bh}" fill="${col}" rx="1"/>`;
+  }).join('');
+  const ly=y(arr[arr.length-1].c);
+  $('chartCap').textContent=(viewKey&&DATA[viewKey])?('আসল ডাটা: '+DATA[viewKey].asset+' · '+DATA[viewKey].period+'s'):'ক্যান্ডেলস্টিক ডেকোর (আসল ডাটা নয়)';
+  $('chart').innerHTML=g+body+`<line x1="0" x2="${W}" y1="${ly}" y2="${ly}" stroke="#c8a96a" stroke-dasharray="3 3" stroke-width=".8"/>`;
+  $('chartTime').textContent=t12(new Date());
+}
+draw();
+if(!matchMedia('(prefers-reduced-motion: reduce)').matches)setInterval(()=>{candles.shift();candles.push(mk());draw()},1500);
+
+/* ---------- Future signals: multi-select ---------- */
+const futSel=new Set();
+function futItems(){
+  const it=[];
+  Object.keys(DATA).forEach(k=>it.push({v:'DATA:'+k,l:'📂 '+DATA[k].asset+' · '+DATA[k].period+'s',g:'data'}));
+  pairs('otc').forEach(p=>it.push({v:p+' (OTC)',l:p+' (OTC)',g:'otc'}));
+  pairs('live').forEach(p=>it.push({v:p,l:p+' · LIVE',g:'live'}));
+  return it;
+}
+function futVisible(){
+  const q=$('futQ').value.trim().toUpperCase(),g=$('futGrp').value;
+  return futItems().filter(x=>(g==='all'||x.g===g)&&(!q||x.l.toUpperCase().includes(q)));
+}
+function futRoom(){return S.cfg.unl?Infinity:Math.max(0,Math.min(futMax()-S.futSig,S.cfg.maxSig-S.sig))}
+function updFutInfo(){$('futSelInfo').textContent='নির্বাচিত: '+futSel.size+'টি · '+(futRoom()===Infinity?'সবগুলোর সিগন্যাল জেনারেট হবে (আনলিমিটেড)':'এখন সর্বোচ্চ '+futRoom()+'টি জেনারেট হবে')}
+function buildFutList(){
+  const vis=futVisible();
+  $('futList').innerHTML=vis.length?vis.map(x=>`<label class="chk"><input type="checkbox" value="${esc(x.v)}" ${futSel.has(x.v)?'checked':''}><span>${esc(x.l)}</span></label>`).join(''):'<div style="padding:10px;font-size:13px;color:var(--muted)">কিছু পাওয়া যায়নি</div>';
+  $('futList').querySelectorAll('input').forEach(c=>c.onchange=()=>{if(c.checked)futSel.add(c.value);else futSel.delete(c.value);updFutInfo()});
+  updFutInfo();
+}
+$('futQ').oninput=buildFutList;$('futGrp').onchange=buildFutList;
+document.querySelectorAll('.qrow .sm').forEach(b=>b.onclick=()=>{
+  const n=b.dataset.n;
+  if(n==='0')futSel.clear();
+  else{futSel.clear();const vis=futVisible();(n==='all'?vis:vis.slice(0,+n)).forEach(x=>futSel.add(x.v))}
+  buildFutList();
+});
+const FLAGS={EUR:'🇪🇺',GBP:'🇬🇧',JPY:'🇯🇵',AUD:'🇦🇺',CAD:'🇨🇦',CHF:'🇨🇭',NZD:'🇳🇿',USD:'🇺🇸',BDT:'🇧🇩',INR:'🇮🇳',PKR:'🇵🇰',TRY:'🇹🇷',BRL:'🇧🇷',MXN:'🇲🇽',EGP:'🇪🇬',ARS:'🇦🇷',COP:'🇨🇴',DZD:'🇩🇿',IDR:'🇮🇩',NGN:'🇳🇬',PHP:'🇵🇭',ZAR:'🇿🇦'};
+function flagFor(p){
+  const u=p.toUpperCase();
+  if(u.includes('GOLD'))return'🥇';if(u.includes('SILVER'))return'🥈';if(u.includes('OIL'))return'🛢️';if(u.startsWith('BTC'))return'₿';if(u.startsWith('ETH'))return'◆';
+  const m=u.match(/([A-Z]{3})\/([A-Z]{3})/);if(!m)return'📊';
+  return FLAGS[m[1]==='USD'?m[2]:m[1]]||'📊';
+}
+function prettyAsset(a){
+  const otc=/_otc$/i.test(a),base=a.replace(/_otc$/i,'').toUpperCase(),m=base.match(/^([A-Z]{3})([A-Z]{3})$/);
+  return{name:m?m[1]+'/'+m[2]:base,otc};
+}
+const hhmm=d=>String(d.getHours()).padStart(2,'0')+':'+String(d.getMinutes()).padStart(2,'0');
+const sleep=ms=>new Promise(r=>setTimeout(r,ms));
+const tfLabel=p=>p<60?'S'+p:p<3600?'M'+Math.round(p/60):p<86400?'H'+Math.round(p/3600):'D1';
+async function genFuture(){
+  const s=state();if(s.stop||busy)return;
+  const out=$('futOut'),sel=[...futSel];
+  if(!sel.length){out.innerHTML='<div class="waiting"><b>কোনো মার্কেট বাছা হয়নি</b><p>তালিকা থেকে এক বা একাধিক মার্কেট বেছে নিন।</p></div>';return}
+  const room=futRoom();
+  if(room<=0){render();return}
+  const use=sel.slice(0,room),skipped=sel.length-use.length;
+  S.sig+=use.length;S.futSig+=use.length;save();busy++;
+  out.innerHTML='<div class="waiting"><div class="spin"></div><b>'+use.length+'টি সিগন্যাল তৈরি হচ্ছে...</b></div>';
+  render();
+  try{
+    await Promise.all(use.filter(v=>v.startsWith('DATA:')).map(v=>refreshIfApi(v)));
+    await sleep(900);
+    const mins=+$('mins').value||3,gap=Math.max(1,+$('gap').value||3),tf=getTF();
+    let anyData=false;
+    const items=[];
+    use.forEach((v,i)=>{
+      let dir,name,otc,per=tf;
+      if(v.startsWith('DATA:')){
+        const ds=DATA[v.slice(5)];if(!ds)return;
+        anyData=true;per=ds.period;
+        dir=signalAt(ds.cs,ds.X,ds.cs.length-1).dir;
+        const p=prettyAsset(ds.asset);name=p.name;otc=p.otc;
+      }else{dir=Math.random()<.5?'UP':'DOWN';name=v.replace(' (OTC)','');otc=v.endsWith('(OTC)')}
+      const raw=entryTime(per,mins).getTime()+i*gap*60000,ms=per*1000;
+      items.push({dir,name,otc,per,tt:new Date(Math.ceil(raw/ms)*ms)});
+    });
+    items.sort((x,y)=>x.tt-y.tt);
+    out.innerHTML=(skipped?`<div style="margin-bottom:8px;font-size:13px;color:var(--amber)">⚠ সীমার কারণে ${skipped}টি বাদ গেছে। "ফিউচার সীমা" বদলান বা আনলিমিটেড মোড চালু করুন।</div>`:'')+'<button class="btn" id="copyAll" style="margin-bottom:10px">📋 সব সিগন্যাল কপি করুন</button><div class="tgbox" id="tgbox"></div>';
+    const box=$('tgbox'),lines=[];
+    $('copyAll').onclick=async()=>{
+      if(!lines.length)return;
+      const txt=lines.join('\n'),btn=$('copyAll');let ok=false;
+      try{await navigator.clipboard.writeText(txt);ok=true}catch(e){}
+      if(!ok){try{const ta=document.createElement('textarea');ta.value=txt;ta.style.cssText='position:fixed;opacity:0;top:0;left:0';document.body.appendChild(ta);ta.select();ok=document.execCommand('copy');ta.remove()}catch(e){}}
+      btn.textContent=ok?'✅ '+(lines.length-1)+'টি সিগন্যাল কপি হয়েছে':'❌ কপি হয়নি, লেখা ধরে সিলেক্ট করে কপি করুন';
+      if(ok)sOk();else sFail();
+      setTimeout(()=>{btn.textContent='📋 সব সিগন্যাল কপি করুন'},2500);
+    };
+    const add=html=>{box.insertAdjacentHTML('beforeend',html);box.scrollTop=box.scrollHeight;return box.lastElementChild};
+    const premiumTop='🔥 QX MAHFUJ – PREMIUM PUBLIC SIGNAL 📊';
+    const premiumBottom=[
+      '👉 IF LOSE 1 STEP MTG💰',
+      '━━━━━━━━━━━━━━━━━━━'
+    ];
+    lines.push(premiumTop);
+    add(`<div class="tgmsg head">${esc(premiumTop)}</div>`);
+    const delay=Math.max(120,Math.min(700,6000/Math.max(1,items.length)));
+    for(const it of items){
+      await sleep(delay);
+      const icon=it.dir==='UP'?'🟢':it.dir==='DOWN'?'🔴':'⏸',word=it.dir==='UP'?'CALL':it.dir==='DOWN'?'PUT':'WAIT';
+      const lineTxt=`${tfLabel(it.per)} ${flagFor(it.name)} ${it.name}${it.otc?' OTC':''} ${hhmm(it.tt)} ${icon} ${word}`;lines.push(lineTxt);
+      const el=add(`<div class="tgmsg"><span>${esc(lineTxt)}</span>${it.dir==='WAIT'?'':'<span class="tgb"><button class="sm w">W</button><button class="sm l">L</button></span>'}</div>`);
+      el.querySelectorAll('.sm').forEach(x=>x.onclick=()=>{
+        const a=state().per,win=x.classList.contains('w');
+        S.trades.push({pl:Math.round((win?a*S.cfg.pay/100:-a)*100)/100});save();
+        el.querySelectorAll('.sm').forEach(y=>{y.disabled=true;y.classList.add('done')});render();
+      });
+    }
+    premiumBottom.concat([
+      '👤 ADMIN ID: @qx_mahfuj_57👑',
+      '👤 ADMIN ID: @qxKOB_Shakib_6 👑',
+      '━━━━━━━━━━━━━━━━━━━━',
+      '⚠️ Follow Proper Money Management.',
+      '❌ Avoid Overtrading.',
+      '🧠 Trade With Patience & Discipline.',
+      '❤️ Protect Your Capital First.'
+    ]).forEach(line=>{
+      lines.push(line);
+      add(`<div class="tgmsg">${line ? esc(line) : '&nbsp;'}</div>`);
+    });
+  }finally{busy--;render()}
+}
+$('futBtn').onclick=genFuture;
+
+fillSelects();render();
+
+/* ---------- Sound + status ---------- */
+let AC=null;
+const soundOn=()=>S.cfg.snd!==0;
+function tone(f,d,type,v,delay){
+  if(!soundOn())return;
+  try{
+    AC=AC||new (window.AudioContext||window.webkitAudioContext)();
+    if(AC.state==='suspended')AC.resume();
+    const o=AC.createOscillator(),g=AC.createGain(),t=AC.currentTime+(delay||0);
+    o.type=type||'sine';o.frequency.value=f;
+    g.gain.setValueAtTime(0.0001,t);g.gain.linearRampToValueAtTime(v||.08,t+.005);g.gain.exponentialRampToValueAtTime(.0001,t+d);
+    o.connect(g);g.connect(AC.destination);o.start(t);o.stop(t+d+.02);
+  }catch(e){}
+}
+const sTap=()=>tone(1200,.05,'square',.035);
+const sOk=()=>{tone(660,.12,'sine',.1);tone(880,.12,'sine',.1,.12);tone(1320,.22,'sine',.1,.24)};
+const sFail=()=>{tone(220,.25,'sawtooth',.07);tone(150,.32,'sawtooth',.07,.2)};
+document.addEventListener('pointerdown',sTap,true);
+function sndLabel(){$('sndBtn').textContent=soundOn()?'🔊':'🔇'}
+$('sndBtn').onclick=()=>{S.cfg.snd=soundOn()?0:1;save();sndLabel()};
+sndLabel();
+function setStatus(k){
+  const el=$('apiStatus');
+  el.className='apistat'+(k?' '+k:'');
+  el.textContent=k==='ok'?'✅ কমপ্লিট · সাকসেসফুল':k==='fail'?'❌ আনসাকসেসফুল':k==='wait'?'⏳ চেক হচ্ছে...':'';
+}
+
+/* ---------- API connect ---------- */
+function normalizeCandles(j){
+  const arr=Array.isArray(j)?j:(j&&(j.candles||j.data||j.result||j.history));
+  if(!Array.isArray(arr))throw new Error('FORMAT:রেসপন্সে ক্যান্ডেলের তালিকা পাওয়া যায়নি');
+  const g=(x,...k)=>{for(const n of k)if(x[n]!==undefined&&x[n]!==null)return +x[n];return NaN};
+  let rows=arr.map(x=>Array.isArray(x)?{t:+x[0],o:+x[1],h:+x[2],l:+x[3],c:+x[4]}:{t:g(x,'time','t','timestamp'),o:g(x,'open','o'),h:g(x,'high','h'),l:g(x,'low','l'),c:g(x,'close','c')})
+    .filter(r=>![r.t,r.o,r.h,r.l,r.c].some(isNaN)).map(r=>({...r,t:r.t>1e12?Math.floor(r.t/1000):r.t}));
+  rows.sort((a,b)=>a.t-b.t);
+  rows=rows.filter((r,i)=>i===0||r.t!==rows[i-1].t);
+  if(rows.length<60)throw new Error('FORMAT:বৈধ ক্যান্ডেল কম ('+rows.length+'টি), কমপক্ষে ৬০টি লাগবে');
+  return rows;
+}
+let lastUrl='';
+const maskUrl=u=>u.replace(/([?&](?:key|token|apikey|api_key|secret)=)[^&]+/ig,'$1***');
+async function fetchApiCandles(c){
+  const url=c.url.split('{asset}').join(encodeURIComponent(c.asset)).split('{period}').join(c.period).split('{count}').join(c.count);
+  lastUrl=url;
+  const h={};if(c.key)h[c.header||'X-API-Key']=c.key;
+  let r;
+  try{r=await fetch(url,{headers:h,signal:(AbortSignal.timeout?AbortSignal.timeout(90000):undefined)})}
+  catch(e){
+    const mixed=location.protocol==='https:'&&/^http:/i.test(url);
+    throw new Error(mixed?'NET:HTTPS পেজ থেকে http লিংকে ঢোকা ব্রাউজার আটকে দেয়':'NET:সার্ভারে পৌঁছানো যায়নি (সার্ভার বন্ধ, লিংক ভুল, বা CORS অনুমতি নেই)');
+  }
+  const txt=await r.text();
+  if(!r.ok){const e=new Error('HTTP '+r.status);e.snippet=txt.slice(0,140);throw e}
+  let j;try{j=JSON.parse(txt)}catch(e){const er=new Error('FORMAT:উত্তর JSON নয়, অর্থাৎ এটা ক্যান্ডেল API না');er.snippet=txt.slice(0,140);throw er}
+  return normalizeCandles(j);
+}
+function explainErr(e){
+  const m=String(e&&e.message||e);
+  if(m.startsWith('FORMAT:')||m.startsWith('NET:'))return m.slice(m.indexOf(':')+1);
+  if(m.startsWith('HTTP 401')||m.startsWith('HTTP 403'))return 'কি ভুল বা অনুমতি নেই ('+m.slice(5)+')';
+  if(m.startsWith('HTTP 404'))return 'লিংকের পথ ভুল (404)';
+  if(m.startsWith('HTTP'))return 'সার্ভার ত্রুটি দিয়েছে ('+m.slice(5)+')';
+  return 'অজানা সমস্যা: '+m;
+}
+async function refreshIfApi(val){
+  const ds=DATA[val.slice(5)];if(!ds||!ds.api)return;
+  try{const cs=await fetchApiCandles(ds.api);ds.cs=cs;ds.X=buildSeries(cs);ds.apiErr=''}catch(e){ds.apiErr=explainErr(e)}
+}
+const apiMap={apiUrl:'url',apiAsset:'asset',apiCount:'count',apiHeader:'header',apiKey:'key'};
+Object.keys(apiMap).forEach(id=>{
+  $(id).value=S.api[apiMap[id]];
+  $(id).oninput=()=>{S.api[apiMap[id]]=id==='apiCount'?Math.max(60,Math.min(5000,Math.round(+$(id).value)||300)):$(id).value.trim();save()};
+});
+async function apiConnect(){
+  const c=S.api,msg=t=>{$('apiMsg').textContent=t};
+  if(!c.asset){setStatus('');msg('অ্যাসেটের নাম লিখুন (যেমন EURUSD_otc), তারপর কি দিন');return}
+  if(!/^https?:\/\//i.test(c.url)){setStatus('fail');sFail();msg('URL http:// বা https:// দিয়ে শুরু হতে হবে');return}
+  const cfg={url:c.url,asset:c.asset,period:getTF(),count:c.count,header:c.header,key:c.key};
+  setStatus('wait');msg('⏳ কানেক্ট হচ্ছে...');$('apiBtn').disabled=true;
+  try{
+    const cs=await fetchApiCandles(cfg),key=cfg.asset+'|'+cfg.period;
+    DATA[key]={key,asset:cfg.asset,period:cfg.period,cs,X:buildSeries(cs),api:cfg};
+    msg('✅ '+cs.length.toLocaleString()+' ক্যান্ডেল এসেছে। এখন পেয়ার তালিকায় "লোড করা ডাটা" থেকে বেছে সিগন্যাল নিন।');
+    fillSelects();document.querySelectorAll('.pairsel').forEach(sel=>{sel.value='DATA:'+key});renderData();
+    setStatus('ok');sOk();
+  }catch(e){setStatus('fail');sFail();const d=['❌ '+explainErr(e)];if(lastUrl)d.push('লিংক: '+maskUrl(lastUrl));if(e&&e.snippet)d.push('সার্ভারের উত্তর: '+e.snippet);msg(d.join('\n'))}
+  finally{$('apiBtn').disabled=false}
+}
+$('apiBtn').onclick=apiConnect;
+// কি পেস্ট করলেই নিজে থেকে যাচাই হবে
+$('apiKey').addEventListener('paste',()=>setTimeout(apiConnect,80));
+['apiUrl','apiKey','apiAsset'].forEach(id=>$(id).addEventListener('input',()=>setStatus('')));
+
+/* ---------- Clock / countdown / timeframe ---------- */
+$('tf').value=getTF();$('tf').onchange=()=>{S.cfg.tf=+$('tf').value;save()};
+function tick(){
+  $('clk').textContent=t12s(new Date());
+  document.querySelectorAll('.cdn').forEach(el=>{
+    const d=Math.round((+el.dataset.t-Date.now())/1000);
+    el.textContent=d>0?('⏱ '+d+' সেকেন্ড বাকি'):'✓ ক্যান্ডেল শুরু হয়েছে';
+  });
+}
+tick();setInterval(tick,1000);
+
+/* ---------- Login ---------- */
+const PASS='QX9812';
+function unlock(){$('login').style.display='none';$('app').style.display='block'}
+try{if(sessionStorage.getItem('qx_ok')==='1')unlock()}catch(e){}
+function tryLogin(){
+  if($('loginPass').value.trim()===PASS){try{sessionStorage.setItem('qx_ok','1')}catch(e){}unlock()}
+  else{$('loginErr').textContent='ভুল পাসওয়ার্ড!';$('loginPass').value=''}
+}
+$('loginBtn').onclick=tryLogin;
+$('loginPass').onkeydown=e=>{if(e.key==='Enter')tryLogin()};
+</script>
+</body>
+</html>
